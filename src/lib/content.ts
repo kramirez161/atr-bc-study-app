@@ -32,12 +32,13 @@ export function useContent(enabled: boolean): Content {
   })
 
   useEffect(() => {
-    if (!supabase || !enabled) return
+    const sb = supabase
+    if (!sb || !enabled) return
     let live = true
-    ;(async () => {
+    const load = async () => {
       const [qs, cs] = await Promise.all([
-        supabase.from('questions').select('id, domain, subtopic, stem, options, answer, rationale, difficulty').eq('published', true),
-        supabase.from('flashcards').select('id, domain, front, back').eq('published', true),
+        sb.from('questions').select('id, domain, subtopic, stem, options, answer, rationale, difficulty').eq('published', true),
+        sb.from('flashcards').select('id, domain, front, back').eq('published', true),
       ])
       if (!live) return
       if (qs.error || cs.error) {
@@ -47,9 +48,16 @@ export function useContent(enabled: boolean): Content {
       localStorage.setItem(QKEY, JSON.stringify(qs.data))
       localStorage.setItem(CKEY, JSON.stringify(cs.data))
       setC({ questions: qs.data as Question[], cards: cs.data as Flashcard[], loading: false, fromCache: false })
-    })()
+    }
+    void load()
+    // Refresh after an admin upload, and when the app comes back to the foreground.
+    const refresh = () => { if (document.visibilityState === 'visible') void load() }
+    window.addEventListener('content-changed', refresh)
+    document.addEventListener('visibilitychange', refresh)
     return () => {
       live = false
+      window.removeEventListener('content-changed', refresh)
+      document.removeEventListener('visibilitychange', refresh)
     }
   }, [enabled])
 

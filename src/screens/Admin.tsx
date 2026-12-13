@@ -78,6 +78,7 @@ export default function Admin() {
       ? await supabase.rpc('admin_import_questions', { p_rows: out })
       : await supabase.from(kind).upsert(out)
     setMsg(error ? `Import failed: ${error.message}` : `Imported ${out.length} ${kind} (${out.filter((x) => x.published).length} published).`)
+    if (!error) window.dispatchEvent(new Event('content-changed'))
     void load()
   }
 
