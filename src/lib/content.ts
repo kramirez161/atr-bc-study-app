@@ -41,13 +41,20 @@ export function useContent(enabled: boolean): Content {
         sb.from('flashcards').select('id, domain, front, back').eq('published', true),
       ])
       if (!live) return
-      if (qs.error || cs.error) {
+      // Load each list on its own, so a problem with flashcards can't hide the questions.
+      if (qs.error) console.warn('questions load failed:', qs.error.message)
+      if (cs.error) console.warn('flashcards load failed:', cs.error.message)
+      if (qs.error && cs.error) {
         setC((prev) => ({ ...prev, loading: false }))
         return
       }
-      localStorage.setItem(QKEY, JSON.stringify(qs.data))
-      localStorage.setItem(CKEY, JSON.stringify(cs.data))
-      setC({ questions: qs.data as Question[], cards: cs.data as Flashcard[], loading: false, fromCache: false })
+      setC((prev) => {
+        const questions = qs.error ? prev.questions : (qs.data as Question[])
+        const cards = cs.error ? prev.cards : (cs.data as Flashcard[])
+        localStorage.setItem(QKEY, JSON.stringify(questions))
+        localStorage.setItem(CKEY, JSON.stringify(cards))
+        return { questions, cards, loading: false, fromCache: false }
+      })
     }
     void load()
     // Refresh after an admin upload, and when the app comes back to the foreground.
