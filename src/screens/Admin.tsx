@@ -74,7 +74,9 @@ export default function Admin() {
       }
     })
     if (bad.length) { setMsg(`Nothing imported. Fix these first:\n${bad.slice(0, 10).join('\n')}`); return }
-    const { error } = await supabase.from(kind).upsert(out)
+    const { error } = kind === 'questions'
+      ? await supabase.rpc('admin_import_questions', { p_rows: out })
+      : await supabase.from(kind).upsert(out)
     setMsg(error ? `Import failed: ${error.message}` : `Imported ${out.length} ${kind} (${out.filter((x) => x.published).length} published).`)
     void load()
   }
