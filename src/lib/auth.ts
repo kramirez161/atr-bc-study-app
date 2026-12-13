@@ -71,7 +71,7 @@ export function useAuth(): AuthState & { refresh: () => void } {
 
 export async function sendCode(email: string) {
   if (!supabase) return { error: null }
-  return supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
+  return supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin } })
 }
 
 export async function verifyCode(email: string, token: string) {

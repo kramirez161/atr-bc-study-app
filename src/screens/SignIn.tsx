@@ -44,7 +44,7 @@ export default function SignIn() {
         </form>
       ) : (
         <form onSubmit={submitCode} className="card">
-          <p>We sent a 6-digit code to <strong>{email}</strong>.</p>
+          <p>We emailed <strong>{email}</strong>. Enter the code from the email, or open the sign-in link in it on this device.</p>
           <label htmlFor="code">Sign-in code</label>
           <input id="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" required value={code} onChange={(e) => setCode(e.target.value)} />
           <button className="primary" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
