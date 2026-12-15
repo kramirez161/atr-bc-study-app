@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { DOMAINS } from '../data/domains'
 import { parseCsv } from '../lib/csv'
+import { prepareGuideHtml } from '../lib/guide'
 import { supabase } from '../lib/supabase'
 import type { DomainId } from '../lib/types'
 
@@ -50,6 +51,15 @@ export default function Admin() {
     const { error } = await supabase.from('access_grants').update({ expires_at: new Date().toISOString(), note: 'ended by admin' }).eq('id', g.id)
     setMsg(error ? error.message : `${g.email}: access ended.`)
     void load()
+  }
+
+  async function importGuide(file: File) {
+    if (!supabase) return
+    const { title, html } = prepareGuideHtml(await file.text())
+    const id = file.name.replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guide'
+    const { error } = await supabase.from('guides').upsert({ id, title, html, published: true, updated_at: new Date().toISOString() })
+    setMsg(error ? `Guide upload failed: ${error.message}` : `Study guide "${title}" is live in the Guide tab.`)
+    if (!error) window.dispatchEvent(new Event('content-changed'))
   }
 
   async function importFile(kind: 'questions' | 'flashcards', file: File) {
@@ -139,6 +149,12 @@ export default function Admin() {
       </label>
       <label className="button">Upload flashcards CSV
         <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && void importFile('flashcards', e.target.files[0])} />
+      </label>
+
+      <h2>Study guide</h2>
+      <p className="small muted">Upload the illustrated study guide as an .html file. Uploading again with the same file name replaces it. Only people with active access can open it.</p>
+      <label className="button">Upload study guide (.html)
+        <input type="file" accept=".html,.htm,text/html" className="sr-only" onChange={(e) => e.target.files?.[0] && void importGuide(e.target.files[0])} />
       </label>
     </section>
   )

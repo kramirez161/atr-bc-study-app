@@ -101,3 +101,10 @@ label.button { font-weight: 400; margin: 0 8px 8px 0; }
 }
 .tabbar a { flex: 1; text-align: center; padding: 14px 4px; color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 .tabbar a.active { color: var(--brand); box-shadow: inset 0 3px 0 var(--brand); }
+
+/* Study guide: full screen above the tab bar */
+.guide-frame {
+  position: fixed; left: 0; right: 0; top: 0; width: 100%; border: 0; background: #fff;
+  height: calc(100dvh - 52px - env(safe-area-inset-bottom)); z-index: 4;
+}
+.demo-banner + .page .guide-frame { top: 32px; height: calc(100dvh - 84px - env(safe-area-inset-bottom)); }

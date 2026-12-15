@@ -13,6 +13,7 @@ import Flashcards from './screens/Flashcards'
 import Admin from './screens/Admin'
 import About from './screens/About'
 import Settings from './screens/Settings'
+import Guide from './screens/Guide'
 
 export default function App() {
   const auth = useAuth()
@@ -43,6 +44,8 @@ export default function App() {
         ) : (
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/guide" element={<Guide />} />
+            <Route path="/guide/:id" element={<Guide />} />
             <Route path="/practice" element={<Practice />} />
             <Route path="/quiz/:mode" element={<Quiz />} />
             <Route path="/exam" element={<Exam />} />
@@ -57,6 +60,7 @@ export default function App() {
       {unlocked && (
         <nav className="tabbar" aria-label="Main">
           <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/guide">Guide</NavLink>
           <NavLink to="/practice">Practice</NavLink>
           <NavLink to="/cards">Cards</NavLink>
           <NavLink to="/exam">Exam</NavLink>

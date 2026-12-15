@@ -50,6 +50,7 @@ export default function Home() {
         )}
         {reviewCount > 0 && <Link className="button" to="/quiz/review">Review {reviewCount} missed question{reviewCount === 1 ? '' : 's'}</Link>}
         {cardsDue > 0 && <Link className="button" to="/cards">{cardsDue} flashcard{cardsDue === 1 ? '' : 's'} due</Link>}
+        <Link className="button" to="/guide">Read the illustrated study guide</Link>
         <a className="button" href={COURSE_URL}>Lessons (course site)</a>
       </div>
 
